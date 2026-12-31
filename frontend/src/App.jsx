@@ -177,7 +177,6 @@ function App() {
 
     const [username, setUsername] = useState("");
     const [password, setPassword] = useState("");
-
     const [token, setToken] = useState(
         localStorage.getItem("token") || ""
     );
@@ -187,23 +186,19 @@ function App() {
     const [course, setCourse] = useState("");
     const [message, setMessage] = useState("");
 
-    // 1. Admin Login
+    // Admin Login
     const handleLogin = async (e) => {
         e.preventDefault();
 
         try {
             const response = await axios.post(
                 `${API}/login`,
-                {
-                    username: username,
-                    password: password
-                }
+                { username, password }
             );
 
             const receivedToken = response.data.token;
 
             localStorage.setItem("token", receivedToken);
-
             setToken(receivedToken);
             setMessage("Login successful!");
 
@@ -217,7 +212,7 @@ function App() {
         }
     };
 
-    // 2. Get Students
+    // Get Students
     const fetchStudents = async (jwtToken = token) => {
         try {
             const response = await axios.get(
@@ -239,7 +234,7 @@ function App() {
         }
     };
 
-    // 3. Add Student
+    // Add Student
     const addStudent = async (e) => {
         e.preventDefault();
 
@@ -259,14 +254,11 @@ function App() {
 
             setName("");
             setCourse("");
-
             setMessage("Student added successfully!");
 
             await fetchStudents();
 
         } catch (error) {
-
-            // Open the custom duplicate popup
             if (error.response?.status === 409) {
                 setMessage("");
                 duplicateDialog.current?.showModal();
@@ -280,7 +272,7 @@ function App() {
         }
     };
 
-    // 4. Delete Student
+    // Delete Student
     const deleteStudent = async (id) => {
         try {
             await axios.delete(
@@ -293,7 +285,6 @@ function App() {
             );
 
             setMessage("Student deleted successfully!");
-
             await fetchStudents();
 
         } catch (error) {
@@ -304,7 +295,7 @@ function App() {
         }
     };
 
-    // 5. Logout
+    // Logout
     const logout = () => {
         localStorage.removeItem("token");
 
@@ -314,7 +305,6 @@ function App() {
         setPassword("");
         setName("");
         setCourse("");
-
         setMessage("Logged out successfully!");
     };
 
@@ -330,7 +320,47 @@ function App() {
                 <form
                     onSubmit={handleLogin}
                     className="login"
+                    style={{
+                        margin: "20px auto",
+                        width: "100%"
+                    }}
                 >
+
+                    {/* Your Profile Photo */}
+
+                    <div style={{
+                        textAlign: "center",
+                        marginBottom: "12px"
+                    }}>
+
+                        <img
+                            src="/profile.jpg"
+                            alt="Project developer"
+                            style={{
+                                width: "112px",
+                                height: "112px",
+                                objectFit: "cover",
+                                borderRadius: "50%",
+                                border: "4px solid white",
+                                boxShadow: "0 4px 18px rgba(0, 63, 130, 0.18)"
+                            }}
+                        />
+
+                        <h3 style={{
+                            margin: "12px 0 4px"
+                        }}>
+                            Bollepogu Keziya
+                        </h3>
+
+                        <p style={{
+                            margin: 0,
+                            color: "#65748b"
+                        }}>
+                            Project Developer
+                        </p>
+
+                    </div>
+
                     <h2>User Login</h2>
 
                     <input
@@ -371,9 +401,7 @@ function App() {
                         Logout
                     </button>
 
-                    <button
-                        onClick={() => fetchStudents()}
-                    >
+                    <button onClick={() => fetchStudents()}>
                         Get Students
                     </button>
 
@@ -384,8 +412,8 @@ function App() {
                         <h3>Add New Student</h3>
 
                         <input
-                            type="text"
                             ref={studentNameInput}
+                            type="text"
                             placeholder="Student Name"
                             value={name}
                             onChange={(e) =>
@@ -407,10 +435,9 @@ function App() {
                         <button type="submit">
                             Add Student
                         </button>
-
                     </form>
 
-                    {/* Custom Duplicate Registration Popup */}
+                    {/* Duplicate Registration Popup */}
 
                     <style>{popupStyles}</style>
 
@@ -428,7 +455,6 @@ function App() {
                             className="warning-mark"
                             aria-hidden="true"
                         >
-
                             <svg
                                 width="70"
                                 height="70"
@@ -457,7 +483,6 @@ function App() {
                                     fill="currentColor"
                                 />
                             </svg>
-
                         </div>
 
                         <h2 id="duplicate-title">
@@ -503,12 +528,9 @@ function App() {
 
                     </dialog>
 
-                    {/* Student Table */}
-
                     <h3>Student List</h3>
 
                     <table>
-
                         <thead>
                             <tr>
                                 <th>ID</th>
@@ -519,17 +541,11 @@ function App() {
                         </thead>
 
                         <tbody>
-
                             {students.map((student) => (
-
                                 <tr key={student.id}>
-
                                     <td>{student.id}</td>
-
                                     <td>{student.name}</td>
-
                                     <td>{student.course}</td>
-
                                     <td>
                                         <button
                                             onClick={() =>
@@ -539,13 +555,9 @@ function App() {
                                             Delete
                                         </button>
                                     </td>
-
                                 </tr>
-
                             ))}
-
                         </tbody>
-
                     </table>
 
                 </div>
