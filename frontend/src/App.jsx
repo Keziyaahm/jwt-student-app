@@ -1,46 +1,53 @@
 import React, { useState } from "react";
 import axios from "axios";
 import "./App.css";
- 
-// const API = "https://jwt-student-app.onrender.com/api";
+
 const API = "https://jwt-student-app-3p8k.onrender.com/api";
- 
+
 function App() {
     const [username, setUsername] = useState("");
     const [password, setPassword] = useState("");
+
     const [token, setToken] = useState(
         localStorage.getItem("token") || ""
     );
+
     const [students, setStudents] = useState([]);
     const [name, setName] = useState("");
     const [course, setCourse] = useState("");
     const [message, setMessage] = useState("");
- 
-    // Login and receive the JWT from Express
+
+    // 1. Admin Login
     const handleLogin = async (e) => {
         e.preventDefault();
- 
+
         try {
             const response = await axios.post(
                 `${API}/login`,
-                { "username":username, "password":password }
+                {
+                    username: username,
+                    password: password
+                }
             );
- 
+
             const receivedToken = response.data.token;
- 
+
             localStorage.setItem("token", receivedToken);
+
             setToken(receivedToken);
             setMessage("Login successful!");
- 
+
             await fetchStudents(receivedToken);
+
         } catch (error) {
             setMessage(
-                error.response?.data?.message || "Login failed"
+                error.response?.data?.message ||
+                "Login failed"
             );
         }
     };
- 
-    // Call a protected API with the Bearer token
+
+    // 2. Get Students
     const fetchStudents = async (jwtToken = token) => {
         try {
             const response = await axios.get(
@@ -51,8 +58,9 @@ function App() {
                     }
                 }
             );
- 
+
             setStudents(response.data.students);
+
         } catch (error) {
             setMessage(
                 error.response?.data?.message ||
@@ -60,35 +68,54 @@ function App() {
             );
         }
     };
- 
-    // Add a student
+
+    // 3. Add Student
     const addStudent = async (e) => {
         e.preventDefault();
- 
+
         try {
             await axios.post(
                 `${API}/students`,
-                { name, course },
+                {
+                    name: name.trim(),
+                    course: course.trim()
+                },
                 {
                     headers: {
                         Authorization: `Bearer ${token}`
                     }
                 }
             );
- 
+
             setName("");
             setCourse("");
+
             setMessage("Student added successfully!");
+
             await fetchStudents();
+
         } catch (error) {
+
+            // Duplicate registration popup
+            if (error.response?.status === 409) {
+
+                alert(
+                    "Duplicate Registration!\nThis student already exists."
+                );
+
+                setMessage("Student already exists!");
+
+                return;
+            }
+
             setMessage(
                 error.response?.data?.message ||
                 "Unable to add student"
             );
         }
     };
- 
-    // Delete a student
+
+    // 4. Delete Student
     const deleteStudent = async (id) => {
         try {
             await axios.delete(
@@ -99,84 +126,131 @@ function App() {
                     }
                 }
             );
- 
-            await fetchStudents();
+
             setMessage("Student deleted successfully!");
+
+            await fetchStudents();
+
         } catch (error) {
             setMessage(
-                error.response?.data?.message || "Delete failed"
+                error.response?.data?.message ||
+                "Delete failed"
             );
         }
     };
- 
-    // Logout
+
+    // 5. Logout
     const logout = () => {
         localStorage.removeItem("token");
+
         setToken("");
         setStudents([]);
-        setMessage("Logged out successfully");
+        setUsername("");
+        setPassword("");
+        setName("");
+        setCourse("");
+
+        setMessage("Logged out successfully!");
     };
- 
+
     return (
         <div className="container">
+
             <h1>Secure Student Management</h1>
-            <p className="message">{message}</p>
- 
+
+            <p className="message">
+                {message}
+            </p>
+
             {!token ? (
-                <form onSubmit={handleLogin} className="login">
+
+                <form
+                    onSubmit={handleLogin}
+                    className="login"
+                >
                     <h2>User Login</h2>
- 
+
                     <input
                         type="text"
                         placeholder="Username"
                         value={username}
-                        onChange={e => setUsername(e.target.value)}
+                        onChange={(e) =>
+                            setUsername(e.target.value)
+                        }
                         required
                     />
- 
+
                     <input
                         type="password"
                         placeholder="Password"
                         value={password}
-                        onChange={e => setPassword(e.target.value)}
+                        onChange={(e) =>
+                            setPassword(e.target.value)
+                        }
                         required
                     />
- 
-                    <button type="submit">Login</button>
+
+                    <button type="submit">
+                        Login
+                    </button>
+
                 </form>
+
             ) : (
+
                 <div>
+
                     <h2>Student Dashboard</h2>
+
                     <p>JWT Authentication Successful!</p>
- 
-                    <button onClick={logout}>Logout</button>
-                    <button onClick={() => fetchStudents()}>
+
+                    <button onClick={logout}>
+                        Logout
+                    </button>
+
+                    <button
+                        onClick={() => fetchStudents()}
+                    >
                         Get Students
                     </button>
- 
-                    <form onSubmit={addStudent} className="add-form">
+
+                    <form
+                        onSubmit={addStudent}
+                        className="add-form"
+                    >
+
                         <h3>Add New Student</h3>
- 
+
                         <input
+                            type="text"
                             placeholder="Student Name"
                             value={name}
-                            onChange={e => setName(e.target.value)}
+                            onChange={(e) =>
+                                setName(e.target.value)
+                            }
                             required
                         />
- 
+
                         <input
+                            type="text"
                             placeholder="Course"
                             value={course}
-                            onChange={e => setCourse(e.target.value)}
+                            onChange={(e) =>
+                                setCourse(e.target.value)
+                            }
                             required
                         />
- 
-                        <button type="submit">Add Student</button>
+
+                        <button type="submit">
+                            Add Student
+                        </button>
+
                     </form>
- 
+
                     <h3>Student List</h3>
- 
+
                     <table>
+
                         <thead>
                             <tr>
                                 <th>ID</th>
@@ -185,13 +259,19 @@ function App() {
                                 <th>Action</th>
                             </tr>
                         </thead>
- 
+
                         <tbody>
-                            {students.map(student => (
+
+                            {students.map((student) => (
+
                                 <tr key={student.id}>
+
                                     <td>{student.id}</td>
+
                                     <td>{student.name}</td>
+
                                     <td>{student.course}</td>
+
                                     <td>
                                         <button
                                             onClick={() =>
@@ -201,14 +281,21 @@ function App() {
                                             Delete
                                         </button>
                                     </td>
+
                                 </tr>
+
                             ))}
+
                         </tbody>
+
                     </table>
+
                 </div>
+
             )}
+
         </div>
     );
 }
- 
+
 export default App;
